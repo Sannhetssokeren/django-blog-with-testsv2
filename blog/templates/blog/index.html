@@ -1,0 +1,56 @@
+<!-- blog/templates/blog/index.html -->
+
+{% extends "blog/base.html" %}
+
+{% block title %}{{ block.super }} - Главная{% endblock %}
+
+{% block content %}
+    <h1>Последние посты</h1>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'blog:create_post' %}" class="btn btn-primary mb-3">Создать новый пост</a>
+    {% endif %}
+
+    {% for post in posts %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title"><a href="{% url 'blog:post_detail' post.id %}">{{ post.title }}</a></h5>
+                <p class="card-text">{{ post.content|truncatewords:30 }}</p>
+                <small class="text-muted">Автор: {{ post.author.username }}, {{ post.timestamp|date:"d.m.Y H:i" }}</small>
+            </div>
+        </div>
+    {% empty %}
+        <p>Пока нет постов.</p>
+    {% endfor %}
+
+    <!-- Пагинация -->
+    {% if posts.has_other_pages %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if posts.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ posts.previous_page_number }}">Предыдущая</a>
+                    </li>
+                {% endif %}
+
+                {% for num in posts.paginator.page_range %}
+                    {% if posts.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > posts.number|add:'-3' and num < posts.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if posts.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ posts.next_page_number }}">Следующая</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

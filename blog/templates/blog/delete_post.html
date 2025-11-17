@@ -1,0 +1,18 @@
+<!-- templates/blog/delete_post.html -->
+
+{% extends "blog/base.html" %}
+
+{% block title %}{{ block.super }} - Удалить "{{ post.title }}"{% endblock %}
+
+{% block content %}
+    <h2>Подтверждение удаления</h2>
+    <p>Вы действительно хотите удалить пост "<strong>{{ post.title }}</strong>"?</p>
+    <p>Автор: {{ post.author.username }}, {{ post.timestamp|date:"d.m.Y H:i" }}</p>
+    <p>Содержание: {{ post.content|truncatechars:100 }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить</button>
+        <a href="{% url 'blog:post_detail' pk=post.pk %}" class="btn btn-secondary">Нет, отменить</a>
+    </form>
+{% endblock %}
